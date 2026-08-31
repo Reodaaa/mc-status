@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>マイクラサーバー稼働状態</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .status-card {
+      background: #1e1e1e;
+      padding: 24px 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      min-width: 280px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .online { background-color: #2e7d32; color: #fff; }
+    .offline { background-color: #c62828; color: #fff; }
+    .loading { background-color: #f57c00; color: #fff; }
+    .info { margin: 8px 0; color: #b0bec5; }
+  </style>
+</head>
+<body>
+
+<div class="status-card">
+  <h2>マイクラサーバー状況</h2>
+  <div id="status-badge" class="badge loading">確認中...</div>
+  <div class="info">アドレス: <code>126.88.114.208</code></div>
+  <div class="info">参加人数: <span id="player-count">- / -</span></div>
+</div>
+
+<script>
+  // サーバーのIPアドレスとポート
+  const SERVER_IP = '126.88.114.208';
+  const JAVA_PORT = 25565;
+
+  async function checkServerStatus() {
+    const badge = document.getElementById('status-badge');
+    const playerCount = document.getElementById('player-count');
+
+    try {
+      // mcstatus.io の無料APIを使用
+      const response = await fetch(`https://api.mcstatus.io/v2/status/java/${SERVER_IP}:${JAVA_PORT}`);
+      const data = await response.json();
+
+      if (data.online) {
+        badge.textContent = '🟢 オンライン';
+        badge.className = 'badge online';
+        playerCount.textContent = `${data.players.online} / ${data.players.max} 人`;
+      } else {
+        badge.textContent = '🔴 オフライン';
+        badge.className = 'badge offline';
+        playerCount.textContent = '0 / 0 人';
+      }
+    } catch (error) {
+      badge.textContent = '⚠️ 取得エラー';
+      badge.className = 'badge offline';
+      playerCount.textContent = '- / -';
+    }
+  }
+
+  // 初回読み込みと60秒ごとの自動更新
+  checkServerStatus();
+  setInterval(checkServerStatus, 60000);
+</script>
+
+</body>
+</html>
